@@ -1,0 +1,809 @@
+<style>
+  .tisso-grid-section {
+    padding: 60px 40px;
+    max-width: var(--grid-max-width, 1200px);
+    margin: 0 auto;
+    font-family: inherit;
+  }
+
+  .tisso-grid-title {
+    text-align: left;
+    font-size: var(--grid-heading-size, 32px);
+    margin-bottom: 30px;
+    color: #111;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .tisso-grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .tisso-grid-item {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: #e8e8e8;
+  }
+
+  .tisso-grid-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .tisso-grid-item:hover img {
+    transform: scale(1.03);
+  }
+
+  .tisso-modal-trigger {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    background-color: rgba(255, 255, 255, 0.88);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    z-index: 2;
+  }
+
+  .tisso-modal-trigger:hover {
+    background-color: #fff;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+
+  .tisso-modal-trigger::before {
+    content: '';
+    position: absolute;
+    width: 13px;
+    height: 1.5px;
+    background-color: #111;
+  }
+
+  .tisso-modal-trigger::after {
+    content: '';
+    position: absolute;
+    width: 1.5px;
+    height: 13px;
+    background-color: #111;
+  }
+
+  .tisso-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .tisso-modal-overlay.is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .tisso-modal-card {
+    background: #fff;
+    width: 90%;
+    max-width: 340px;
+    position: relative;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+    transform: translateY(16px);
+    transition: transform 0.25s ease;
+    border-radius: 0;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .tisso-modal-overlay.is-active .tisso-modal-card {
+    transform: translateY(0);
+  }
+
+  .tisso-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    color: #555;
+    z-index: 10;
+    padding: 0;
+    transition: color 0.15s;
+  }
+
+  .tisso-modal-close:hover {
+    color: #000;
+  }
+
+  .tisso-modal-top {
+    display: grid;
+    grid-template-columns:1fr 1fr;
+    gap: 12px;
+    padding: 18px 16px 14px 16px;
+    border-bottom: 1px solid #ececec;
+  }
+
+  .tisso-modal-thumb {
+    flex: 0 0 80px;
+    height: 100%;
+    background: #f0f0f0;
+    overflow: hidden;
+  }
+
+  .tisso-modal-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .tisso-modal-meta {
+    flex: 1;
+    padding-right: 20px;
+  }
+
+  .tisso-modal-title {
+    font-weight: 500;
+    margin: 0 0 4px 0;
+    color: #111;
+    line-height: 1.3;
+  }
+
+  .tisso-modal-price {
+    font-weight: 700;
+    margin: 0 0 7px 0;
+    color: #111;
+  }
+
+  .tisso-modal-desc {
+    color: #666;
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tisso-modal-body {
+    padding: 14px 16px 0 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tisso-option-label {
+    display: block;
+    color: #333;
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+
+  .tisso-color-group {
+    display: flex;
+    border: 1px solid #ccc;
+    margin-bottom: 14px;
+  }
+
+  .tisso-color-btn {
+    flex: 1;
+    padding: 9px 10px;
+    background: #fff;
+    border: none;
+    border-right: 1px solid #ccc;
+    cursor: pointer;
+    text-align: left;
+    transition: box-shadow 0.15s, font-weight 0.15s;
+    color: #111;
+  }
+
+  .tisso-color-btn:last-child {
+    border-right: none;
+  }
+
+  .tisso-color-btn.is-active {
+    font-weight: 700;
+    box-shadow: inset 4px 0 0 #0d4b96;
+  }
+
+  .tisso-size-select-wrapper {
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  .tisso-size-select {
+    width: 100%;
+    padding: 10px 34px 10px 12px;
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #333;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .tisso-size-select-wrapper::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #555;
+    pointer-events: none;
+  }
+
+  .tisso-modal-footer {
+    padding: 14px 16px 16px 16px;
+  }
+
+  .tisso-add-to-cart {
+    width: 100%;
+    background-color: #111;
+    color: #fff;
+    border: none;
+    padding: 14px 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.2s ease;
+  }
+
+  .tisso-add-to-cart:hover:not(:disabled) {
+    background-color: #333;
+  }
+
+  .tisso-add-to-cart:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+  }
+
+  .tisso-cart-arrow {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  @media screen and (max-width: 768px) {
+    .tisso-grid-section {
+      padding: 32px 16px;
+    }
+
+    .tisso-grid-container {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tisso-modal-card {
+      max-width: 95vw;
+    }
+  }
+</style>
+
+<!-- CSS Variables for Dynamic Font Sizes & Container Width -->
+<style>
+  #tisso-modal-{{ section.id }} {
+    --modal-base-size: {{ section.settings.modal_text_size }}px;
+    --modal-title-size: {{ section.settings.modal_title_size }}px;
+    --modal-price-size: {{ section.settings.modal_price_size }}px;
+  }
+  
+  #tisso-modal-{{ section.id }} .tisso-modal-title {
+    font-size: var(--modal-title-size);
+  }
+
+  #tisso-modal-{{ section.id }} .tisso-modal-price {
+    font-size: var(--modal-price-size);
+  }
+  
+  #tisso-modal-{{ section.id }} .tisso-modal-desc,
+  #tisso-modal-{{ section.id }} .tisso-option-label,
+  #tisso-modal-{{ section.id }} .tisso-color-btn,
+  #tisso-modal-{{ section.id }} .tisso-size-select,
+  #tisso-modal-{{ section.id }} .tisso-add-to-cart {
+    font-size: var(--modal-base-size);
+  }
+</style>
+
+<section 
+  class="tisso-grid-section" 
+  data-section-id="{{ section.id }}"
+  style="
+    --grid-max-width: {{ section.settings.container_max_width }}px;
+    --grid-heading-size: {{ section.settings.heading_font_size }}px;
+  "
+>
+  <h2 class="tisso-grid-title">{{ section.settings.heading }}</h2>
+
+  <div class="tisso-grid-container" id="tisso-grid-{{ section.id }}">
+    {%- for block in section.blocks -%}
+      {%- assign prod = block.settings.product -%}
+      {%- if prod != blank -%}
+        <div class="tisso-grid-item" {{ block.shopify_attributes }}>
+          <img
+            src="{{ prod.featured_image | image_url: width: 600 }}"
+            alt="{{ prod.title | escape }}"
+            loading="lazy"
+            width="600"
+            height="600"
+          >
+          <button
+            class="tisso-modal-trigger"
+            data-product-key="tisso-prod-{{ section.id }}-{{ forloop.index }}"
+            aria-label="Quick view {{ prod.title | escape }}"
+            type="button"
+          ></button>
+          <script type="application/json" id="tisso-prod-{{ section.id }}-{{ forloop.index }}">
+            {
+              "id": {{ prod.id }},
+              "title": {{ prod.title | json }},
+              "price": {{ prod.price }},
+              "price_min": {{ prod.price_min }},
+              "price_varies": {{ prod.price_varies }},
+              "description": {{ prod.description | strip_html | json }},
+              "featured_image": {{ prod.featured_image | image_url: width: 480 | json }},
+              "options": {{ prod.options_with_values | json }},
+              "variants": [
+                {%- for variant in prod.variants -%}
+                  {
+                    "id": {{ variant.id }},
+                    "price": {{ variant.price }},
+                    "available": {{ variant.available }},
+                    "options": {{ variant.options | json }}
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ]
+            }
+          </script>
+        </div>
+      {%- else -%}
+        <div
+          class="tisso-grid-item"
+          style="display:flex;align-items:center;justify-content:center;background:#e8e8e8;"
+          {{ block.shopify_attributes }}
+        >
+          <span style="color:#aaa;font-size:0.8rem;">Select a product</span>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+<div
+  id="tisso-modal-{{ section.id }}"
+  class="tisso-modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Product quick view"
+>
+  <div class="tisso-modal-card">
+    <button class="tisso-modal-close" id="tisso-close-{{ section.id }}" aria-label="Close">&times;</button>
+
+    <div class="tisso-modal-top">
+      <div class="tisso-modal-thumb">
+        <img id="tisso-modal-img-{{ section.id }}" src="" alt="">
+      </div>
+      <div class="tisso-modal-meta">
+        <h3 id="tisso-modal-title-{{ section.id }}" class="tisso-modal-title"></h3>
+        <p id="tisso-modal-price-{{ section.id }}" class="tisso-modal-price"></p>
+        <p id="tisso-modal-desc-{{ section.id }}" class="tisso-modal-desc"></p>
+      </div>
+    </div>
+
+    <div id="tisso-modal-options-{{ section.id }}" class="tisso-modal-body"></div>
+
+    <div class="tisso-modal-footer">
+      <button id="tisso-modal-atc-{{ section.id }}" class="tisso-add-to-cart" type="button" disabled>
+        <span class="tisso-cart-label">SELECT OPTIONS</span>
+        <span class="tisso-cart-arrow">&#8594;</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  id="tisso-promo-{{ section.id }}"
+  data-promo-id="{{ section.settings.promo_product.selected_or_first_available_variant.id }}"
+  style="display:none;"
+  aria-hidden="true"
+></div>
+
+{% schema %}
+{
+  "name": "Custom Grid",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Tisso vison in the wild"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "label": "Container Max Width",
+      "min": 800,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "label": "Grid Heading Font Size",
+      "min": 16,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Modal Typography"
+    },
+    {
+      "type": "range",
+      "id": "modal_title_size",
+      "label": "Modal Title Font Size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "modal_price_size",
+      "label": "Modal Price Font Size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 15,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "modal_text_size",
+      "label": "Modal Text Font Size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Special Promo Logic"
+    },
+    {
+      "type": "product",
+      "id": "promo_product",
+      "label": "Auto-add product (Soft Winter Jacket)",
+      "info": "Automatically added when a Black + Medium variant is added to cart."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_item",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Grid",
+      "blocks": [
+        { "type": "product_item" },
+        { "type": "product_item" },
+        { "type": "product_item" },
+        { "type": "product_item" },
+        { "type": "product_item" },
+        { "type": "product_item" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<script>
+  (function () {
+    'use strict';
+
+    var SECTION_ID  = {{ section.id | json }};
+    var MODAL_ID    = 'tisso-modal-'   + SECTION_ID;
+    var CLOSE_ID    = 'tisso-close-'   + SECTION_ID;
+    var IMG_ID      = 'tisso-modal-img-'   + SECTION_ID;
+    var TITLE_ID    = 'tisso-modal-title-' + SECTION_ID;
+    var PRICE_ID    = 'tisso-modal-price-' + SECTION_ID;
+    var DESC_ID     = 'tisso-modal-desc-'  + SECTION_ID;
+    var OPTIONS_ID  = 'tisso-modal-options-' + SECTION_ID;
+    var ATC_ID      = 'tisso-modal-atc-' + SECTION_ID;
+    var PROMO_ID    = 'tisso-promo-' + SECTION_ID;
+
+    var currentProduct  = null;
+    var selectedOptions = [];
+
+    function formatMoney(cents) {
+      if (window.Shopify && typeof window.Shopify.formatMoney === 'function') {
+        return window.Shopify.formatMoney(cents, window.Shopify.money_format || '${{amount}}');
+      }
+      return '$' + (cents / 100).toFixed(2);
+    }
+
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('.tisso-modal-trigger');
+      if (trigger) {
+        openModal(trigger.getAttribute('data-product-key'));
+        return;
+      }
+
+      if (e.target.closest('#' + CLOSE_ID)) {
+        closeModal();
+        return;
+      }
+
+      var overlay = document.getElementById(MODAL_ID);
+      if (overlay && e.target === overlay) {
+        closeModal();
+        return;
+      }
+
+      var atcBtn = e.target.closest('#' + ATC_ID);
+      if (atcBtn) {
+        handleAddToCart(atcBtn);
+        return;
+      }
+
+      var colorBtn = e.target.closest('.tisso-color-btn');
+      if (colorBtn) {
+        handleOptionChange(
+          parseInt(colorBtn.getAttribute('data-option-index'), 10),
+          colorBtn.getAttribute('data-value')
+        );
+        return;
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var sel = e.target.closest('.tisso-size-select');
+      if (sel) {
+        handleOptionChange(
+          parseInt(sel.getAttribute('data-option-index'), 10),
+          e.target.value
+        );
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function openModal(productKey) {
+      var jsonEl = document.getElementById(productKey);
+      if (!jsonEl) return;
+
+      try {
+        currentProduct = JSON.parse(jsonEl.textContent);
+      } catch (err) {
+        return;
+      }
+
+      selectedOptions = currentProduct.options.map(function(opt, index) {
+        if (/^size$/i.test(opt.name)) return ''; 
+        return currentProduct.variants[0] ? currentProduct.variants[0].options[index] : '';
+      });
+
+      document.getElementById(IMG_ID).src              = currentProduct.featured_image || '';
+      document.getElementById(IMG_ID).alt              = currentProduct.title || '';
+      document.getElementById(TITLE_ID).textContent    = currentProduct.title || '';
+      document.getElementById(DESC_ID).textContent     = currentProduct.description || '';
+
+      renderOptions();
+      updatePriceAndVariant();
+
+      var overlay = document.getElementById(MODAL_ID);
+      if (overlay) {
+        overlay.classList.add('is-active');
+        var closeBtn = document.getElementById(CLOSE_ID);
+        if (closeBtn) closeBtn.focus();
+      }
+    }
+
+    function renderOptions() {
+      var container = document.getElementById(OPTIONS_ID);
+      if (!container || !currentProduct) return;
+      container.innerHTML = '';
+
+      currentProduct.options.forEach(function (option, optIdx) {
+        var wrapper = document.createElement('div');
+        wrapper.style.marginBottom = '14px';
+
+        var isColor = /^colou?r$/i.test(option.name);
+        var isSize = /^size$/i.test(option.name);
+        
+        if (isColor) {
+            wrapper.style.order = 1; 
+        } else if (isSize) {
+            wrapper.style.order = 2; 
+        } else {
+            wrapper.style.order = optIdx + 3;
+        }
+
+        var label = document.createElement('span');
+        label.className   = 'tisso-option-label';
+        label.textContent = option.name;
+        wrapper.appendChild(label);
+
+        if (isColor) {
+          var btnGroup = document.createElement('div');
+          btnGroup.className = 'tisso-color-group';
+
+          option.values.forEach(function (val) {
+            var btn = document.createElement('button');
+            btn.type      = 'button';
+            btn.className = 'tisso-color-btn' + (selectedOptions[optIdx] === val ? ' is-active' : '');
+            btn.textContent = val;
+            btn.setAttribute('data-option-index', optIdx);
+            btn.setAttribute('data-value', val);
+            btnGroup.appendChild(btn);
+          });
+
+          wrapper.appendChild(btnGroup);
+        } else {
+          var selectWrapper = document.createElement('div');
+          selectWrapper.className = 'tisso-size-select-wrapper';
+
+          var select = document.createElement('select');
+          select.className = 'tisso-size-select';
+          select.setAttribute('data-option-index', optIdx);
+
+          var placeholder = document.createElement('option');
+          placeholder.value       = '';
+          placeholder.disabled    = true;
+          placeholder.textContent = 'Choose your size';
+          if (!selectedOptions[optIdx]) placeholder.selected = true;
+          select.appendChild(placeholder);
+
+          option.values.forEach(function (val) {
+            var opt = document.createElement('option');
+            opt.value       = val;
+            opt.textContent = val;
+            if (selectedOptions[optIdx] === val) opt.selected = true;
+            select.appendChild(opt);
+          });
+
+          selectWrapper.appendChild(select);
+          wrapper.appendChild(selectWrapper);
+        }
+
+        container.appendChild(wrapper);
+      });
+    }
+
+    function handleOptionChange(optionIndex, value) {
+      selectedOptions[optionIndex] = value;
+      renderOptions();
+      updatePriceAndVariant();
+    }
+
+    function updatePriceAndVariant() {
+      var priceEl = document.getElementById(PRICE_ID);
+      var atcBtn  = document.getElementById(ATC_ID);
+      if (!priceEl || !atcBtn || !currentProduct) return;
+
+      var label = atcBtn.querySelector('.tisso-cart-label');
+
+      var matched = currentProduct.variants.find(function (v) {
+        return v.options.every(function (opt, i) {
+          return opt === selectedOptions[i];
+        });
+      });
+
+      if (matched) {
+        priceEl.textContent      = formatMoney(matched.price);
+        atcBtn.disabled          = !matched.available;
+        atcBtn.dataset.variantId = matched.id;
+        label.textContent        = matched.available ? 'ADD TO CART' : 'SOLD OUT';
+      } else {
+        // Show base product price or default variant price when size is not yet selected
+        var basePrice = currentProduct.price || (currentProduct.variants[0] ? currentProduct.variants[0].price : 0);
+        priceEl.textContent = formatMoney(basePrice);
+        atcBtn.disabled     = true;
+        delete atcBtn.dataset.variantId;
+        label.textContent   = 'SELECT OPTIONS';
+      }
+    }
+
+    function closeModal() {
+      var overlay = document.getElementById(MODAL_ID);
+      if (overlay) overlay.classList.remove('is-active');
+      currentProduct  = null;
+      selectedOptions = [];
+    }
+
+    function handleAddToCart(btn) {
+      if (btn.disabled || !btn.dataset.variantId) return;
+
+      var variantId = parseInt(btn.dataset.variantId, 10);
+      var label     = btn.querySelector('.tisso-cart-label');
+      var items     = [{ id: variantId, quantity: 1 }];
+
+      var hasBlack = selectedOptions.some(function (o) {
+        return o && o.toLowerCase() === 'black';
+      });
+      var hasMedium = selectedOptions.some(function (o) {
+        return o && /^m(edium)?$/i.test(o.trim());
+      });
+
+      if (hasBlack && hasMedium) {
+        var promoEl = document.getElementById(PROMO_ID);
+        var promoId = promoEl ? parseInt(promoEl.getAttribute('data-promo-id'), 10) : null;
+        if (promoId) items.push({ id: promoId, quantity: 1 });
+      }
+
+      btn.disabled      = true;
+      label.textContent = 'ADDING…';
+
+      fetch(window.Shopify.routes.root + 'cart/add.js', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ items: items }),
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('Cart error ' + res.status);
+          return res.json();
+        })
+        .then(function () {
+          window.location.href = window.Shopify.routes.root + 'cart';
+        })
+        .catch(function (err) {
+          console.error('[TissoGrid] Add to cart failed:', err);
+          label.textContent = 'ERROR — TRY AGAIN';
+          btn.disabled      = false;
+        });
+    }
+
+    function formatMoneyPolyfill(cents) {
+      if (window.Shopify && window.Shopify.formatMoney) return;
+      window.Shopify = window.Shopify || {};
+      window.Shopify.formatMoney = function (c) {
+        return '$' + (parseInt(c, 10) / 100).toFixed(2);
+      };
+    }
+    formatMoneyPolyfill();
+  })();
+</script>

@@ -1,0 +1,341 @@
+{%- comment -%}
+  Section: Custom Header
+  Description: A global header with perfect centering and a mobile dropdown menu matching Figma designs.
+{%- endcomment -%}
+
+<style>
+  .tisso-header-wrapper {
+    width: 100%;
+    background-color: var(--header-bg-color, #ffffff);
+    border-bottom: 1px solid #eaeaea;
+    font-family: inherit;
+    position: relative;
+    z-index: 50; /* High z-index to stay above banner/grid */
+  }
+
+  .tisso-top-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 15px 40px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  
+  /* Mobile Toggle (Hidden on Desktop) */
+  .tisso-mobile-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #000;
+    padding: 0;
+    justify-self: start;
+    grid-column: 1;
+  }
+  
+  .tisso-icon-menu { font-size: 1.8rem; line-height: 1; }
+  .tisso-icon-close { font-size: 2rem; line-height: 1; display: none; font-weight: 300; }
+
+  /* Left Side: Brand / Logo */
+  .tisso-brand-container {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    grid-column: 1;
+  }
+
+  .tisso-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #000;
+  }
+
+  .tisso-brand-text {
+    font-weight: bold;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tisso-logo-img {
+    width: var(--logo-width-desktop, 150px);
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Right Spacer for Mobile Centering (Hidden on Desktop) */
+  .tisso-mobile-spacer {
+    display: none;
+  }
+
+  /* Content Wrapper (Message + Button) */
+  .tisso-nav-content {
+    /* On desktop, contents behave as direct children of the grid */
+    display: contents; 
+  }
+
+  /* Center: Message */
+  .tisso-message-container {
+    justify-self: center;
+    text-align: center;
+    grid-column: 2;
+  }
+
+  .tisso-message {
+    font-size: var(--message-font-size, 15px);
+    color: #333;
+    margin: 0;
+  }
+
+  /* Right Side: Button */
+  .tisso-actions-container {
+    justify-self: end;
+    grid-column: 3;
+  }
+
+  .tisso-btn-yellow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    background-color: #f7e025;
+    color: #000;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .tisso-btn-yellow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-arrow {
+    margin-left: 8px;
+    transition: transform 0.3s ease;
+  }
+
+  .tisso-btn-yellow:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+
+  /* --- Mobile Responsiveness --- */
+  @media screen and (max-width: 990px) {
+    .tisso-top-bar {
+      padding: 15px 20px;
+    }
+
+    /* Force Brand to Center */
+    .tisso-brand-container {
+      grid-column: 2;
+      justify-self: center;
+    }
+
+    .tisso-logo-img {
+      width: var(--logo-width-mobile, 120px);
+    }
+
+    /* Show Toggle & Spacer to balance the grid */
+    .tisso-mobile-toggle {
+      display: block;
+    }
+    
+    .tisso-mobile-spacer {
+      display: block;
+      grid-column: 3;
+    }
+
+    /* Mobile Menu Dropdown Styles */
+    .tisso-nav-content {
+      display: none; /* Hidden by default */
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      background-color: #f8f8f8;
+      border-bottom: 1px solid #eaeaea;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+      gap: 20px;
+    }
+
+    /* Reset grid behaviors for dropdown */
+    .tisso-message-container,
+    .tisso-actions-container {
+      grid-column: auto;
+      justify-self: center;
+      width: 100%;
+      text-align: center;
+    }
+
+    .tisso-btn-yellow {
+      padding: 12px 24px;
+    }
+
+    /* Active States when Menu is Open */
+    .tisso-header-wrapper.menu-open .tisso-nav-content {
+      display: flex;
+    }
+    
+    .tisso-header-wrapper.menu-open .tisso-icon-menu {
+      display: none;
+    }
+    
+    .tisso-header-wrapper.menu-open .tisso-icon-close {
+      display: block;
+    }
+  }
+</style>
+
+<header class="tisso-header-wrapper" style="
+  --header-bg-color: {{ section.settings.bg_color }};
+  --logo-width-desktop: {{ section.settings.logo_width_desktop }}px;
+  --logo-width-mobile: {{ section.settings.logo_width_mobile }}px;
+  --message-font-size: {{ section.settings.message_font_size }}px;
+">
+  <div class="tisso-top-bar">
+    
+    <!-- Mobile Toggle Button -->
+    <button class="tisso-mobile-toggle" aria-label="Toggle menu" type="button">
+      <span class="tisso-icon-menu">&#8801;</span>
+      <span class="tisso-icon-close">&times;</span>
+    </button>
+
+    <!-- Logo / Brand -->
+    <div class="tisso-brand-container">
+      <a href="{{ routes.root_url }}" class="tisso-brand">
+        {%- if section.settings.logo != blank -%}
+          <img src="{{ section.settings.logo | image_url: width: 600 }}" 
+               alt="{{ section.settings.logo.alt | default: shop.name }}" 
+               class="tisso-logo-img"
+               loading="lazy">
+        {%- else -%}
+          <span class="tisso-brand-text">{{ section.settings.brand_name }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    <!-- Empty Spacer for Perfect Mobile Grid Centering -->
+    <div class="tisso-mobile-spacer"></div>
+
+    <!-- Content: Becomes a Dropdown on Mobile -->
+    <div class="tisso-nav-content">
+      <div class="tisso-message-container">
+        <p class="tisso-message">{{ section.settings.top_message }}</p>
+      </div>
+
+      <div class="tisso-actions-container">
+        <a href="{{ section.settings.btn_link }}" class="tisso-btn-yellow">
+          {{ section.settings.btn_text }} <span class="btn-arrow">&rarr;</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Custom Header",
+  "tag": "section",
+  "class": "section-custom-header",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo Image"
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Fallback Brand Name",
+      "default": "TISSO VISON"
+    },
+    {
+      "type": "range",
+      "id": "logo_width_desktop",
+      "min": 50,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "label": "Logo Width (Desktop)",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "min": 50,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "label": "Logo Width (Mobile)",
+      "default": 120
+    },
+    {
+      "type": "text",
+      "id": "top_message",
+      "label": "Top Message",
+      "default": "Find the ideal gift for your loved ones."
+    },
+    {
+      "type": "range",
+      "id": "message_font_size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Message Font Size",
+      "default": 15
+    },
+    {
+      "type": "text",
+      "id": "btn_text",
+      "label": "Button Text",
+      "default": "CHOOSE GIFT"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Header"
+    }
+  ]
+}
+{% endschema %}
+
+<script>
+  (function() {
+    // Global event listener ensures this works even when Shopify reloads the section in the customizer
+    document.addEventListener('click', function(e) {
+      var toggleBtn = e.target.closest('.tisso-mobile-toggle');
+      if (toggleBtn) {
+        var headerWrapper = toggleBtn.closest('.tisso-header-wrapper');
+        if (headerWrapper) {
+          headerWrapper.classList.toggle('menu-open');
+        }
+      }
+    });
+  })();
+</script>
